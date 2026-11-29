@@ -563,16 +563,18 @@ flowchart TD
    this line the container never sees the key and every call answers 503.
    The line holds a reference, not the value: the key stays out of the repo.
 6. **Add** a `@ExceptionHandler(GeminiUnavailableException)` in TP1's
-   `GlobalExceptionHandler` → **503** with `{ "error": "LLM_UNAVAILABLE",
-   "message": "…" }` (JSON content type, like the other handlers).
+   `GlobalExceptionHandler` that returns a `ProblemDetail` with the status
+   **503** and the extra member `"code": "LLM_UNAVAILABLE"` (a problem
+   detail, like every TP1 error).
    → 503 tells the client the failure is on a dependency and temporary.
 
 ### Expected behavior
 - Owner + key: **200** with a non-empty `description` that uses the listing's
   own `title` / `category` / `price` (no invented values).
 - Non-owner → **403**; unknown id → **404** (both from **TP1**'s checks).
-- Key **not set** (or blank) → **503** + clean JSON — **never** a 500 stack trace.
-- Model / network / timeout failure → **503** + JSON (same as above).
+- Key **not set** (or blank) → **503** + a problem detail with
+  `"code": "LLM_UNAVAILABLE"` — **never** a 500 stack trace.
+- Model / network / timeout failure → **503** + the same problem detail.
 - **Bounded** timeout (≤ 10 s).
 - **The key is nowhere** in `pom.xml`, `application.yml`, Java source, or the
   git history; `docker-compose.yml` only holds the reference
@@ -807,10 +809,10 @@ tool reports a business error to the LLM**.
 
 | Situation | REST API (TP1) | MCP **tool result** (this TP) |
 |---|---|---|
-| Unknown listing id | **404** + JSON | `isError: true`, text **starts with `404`** + a human-readable message |
-| Non-owner writes | **403** + JSON | `isError: true`, text **starts with `403`** + message |
-| Invalid argument (`newPrice <= 0`) | **422** + `fields` | `isError: true`, text **starts with `422 newPrice`** |
-| Gemini key missing / model down (bonus) | **503** + JSON | n/a (it is a REST endpoint, Step 5) |
+| Unknown listing id | **404** + problem detail | `isError: true`, text **starts with `404`** + a human-readable message |
+| Non-owner writes | **403** + problem detail | `isError: true`, text **starts with `403`** + message |
+| Invalid argument (`newPrice <= 0`) | **422** + problem detail with `fields` | `isError: true`, text **starts with `422 newPrice`** |
+| Gemini key missing / model down (bonus) | **503** + problem detail (`code: LLM_UNAVAILABLE`) | n/a (it is a REST endpoint, Step 5) |
 
 > **What Spring AI already does:** an exception thrown by a tool method never
 > becomes an HTTP 500. The MCP answer is a tool result with `isError: true`

@@ -110,7 +110,7 @@ curl -s -X POST -u "$ALICE" "$API/listings/1/ai-description" | python3 -m json.t
 curl -s -o /dev/null -w "bob -> %{http_code}\n" -X POST -u "$BOB" "$API/listings/1/ai-description"
 curl -s -o /dev/null -w "unknown -> %{http_code}\n" -X POST -u "$ALICE" "$API/listings/99999/ai-description"
 
-# no key -> 503 + JSON
+# no key -> 503 + problem detail (code LLM_UNAVAILABLE)
 unset GEMINI_API_KEY && docker compose up -d listings-api && sleep 20
 curl -s -w "\n-> %{http_code}\n" -X POST -u "$ALICE" "$API/listings/1/ai-description"
 
@@ -125,8 +125,8 @@ curl -s "$API/listings/1"            | python3 -c 'import sys,json; print("V1 ha
 
 | Condition | Expected |
 |---|---|
-| `GEMINI_API_KEY` not set or blank | **503** + `{ "error":"LLM_UNAVAILABLE", ... }` |
-| Model / network error, timeout | **503** + `{ "error":"LLM_UNAVAILABLE", ... }` |
+| `GEMINI_API_KEY` not set or blank | **503** + problem detail with `"code":"LLM_UNAVAILABLE"` |
+| Model / network error, timeout | **503** + problem detail with `"code":"LLM_UNAVAILABLE"` |
 | Non-owner | **403** (TP1 rule, unchanged) |
 | Unknown listing id | **404** (TP1 rule, unchanged) |
 
