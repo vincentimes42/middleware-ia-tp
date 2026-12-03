@@ -256,7 +256,10 @@ IA/
 ├── pom.xml                   # +2 deps (spring-ai mcp server, google-genai) [Step 1 / 5]
 ├── src/main/java/com/app/listings/ai/
 │   ├── tools/...             # your @Tool methods (Step 2, 4)
-│   └── GeminiClient.java     # the Gemini call (Step 5, BONUS)
+│   ├── GeminiClient.java     # the Gemini call (Step 5, BONUS)
+│   └── AiDescriptionService.java  # generate, check, store (Step 6, BONUS)
+├── src/main/java/.../web/controller/AiListingController.java  # POST /listings/{id}/ai-description[/regenerate] (Step 5-6, BONUS)
+├── src/main/resources/db/changelog/v1.2-ai.yaml  # column ai_description + include in the master (Step 6, BONUS)
 ├── src/main/resources/application.yml   # + spring.ai.mcp.server block [Step 1]
 ├── docker-compose.yml        # + GEMINI_API_KEY: ${GEMINI_API_KEY:-} [Step 5, BONUS]
 └── src/main/java/.../config/SecurityConfig.java  # MCP routes keep Basic auth (TP1 default-deny)
