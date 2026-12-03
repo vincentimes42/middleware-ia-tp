@@ -1,0 +1,21 @@
+meta {
+  name: Alice - description
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/listings/{{listingId}}/ai-description
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("listingId and a non-empty description", function () {
+    expect(res.body.listingId).to.equal(Number(bru.getVar("listingId")));
+    expect(res.body.description).to.be.a("string").and.not.empty;
+  });
+}

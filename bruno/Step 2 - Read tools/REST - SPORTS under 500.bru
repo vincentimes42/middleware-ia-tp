@@ -1,0 +1,21 @@
+meta {
+  name: REST - SPORTS under 500
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/listings?category=SPORTS&maxPrice=500&size=100
+  body: none
+  auth: none
+}
+
+script:post-response {
+  bru.setVar("restIds", JSON.stringify(res.body.content.map((l) => l.id).sort((a, b) => a - b)));
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

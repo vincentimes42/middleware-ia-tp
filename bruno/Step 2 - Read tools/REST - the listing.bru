@@ -1,0 +1,21 @@
+meta {
+  name: REST - the listing
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/listings/{{listingId}}
+  body: none
+  auth: none
+}
+
+script:post-response {
+  bru.setVar("restListing", JSON.stringify(res.body));
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

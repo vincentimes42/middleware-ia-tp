@@ -1,0 +1,20 @@
+auth {
+  mode: basic
+}
+
+auth:basic {
+  username: {{alice}}
+  password: {{password}}
+}
+
+docs {
+  # IA TP - verification requests
+
+  Every request authenticates as alice, the seller (HTTP Basic), unless it
+  says otherwise. The MCP requests are JSON-RPC on `POST /mcp` (MCP
+  2026-07-28): the post-response script keeps the JSON-RPC answer in the
+  runtime variable `rpc` (the server answers plain JSON or one SSE frame).
+  1. Select the environment `local` (top right).
+  2. Run the folder `Setup - accounts and listing` once per fresh database.
+  3. Run the folder of the step you are verifying: every test must be green.
+}

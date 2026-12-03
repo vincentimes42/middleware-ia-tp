@@ -1,0 +1,20 @@
+meta {
+  name: Changeset v1.2-ai applied
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/actuator/liquibase
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("a changeSet from v1.2-ai", function () {
+    expect(JSON.stringify(res.body)).to.contain("v1.2-ai");
+  });
+}

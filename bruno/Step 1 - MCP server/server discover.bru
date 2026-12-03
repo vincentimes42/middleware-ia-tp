@@ -1,0 +1,42 @@
+meta {
+  name: server discover
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/mcp
+  body: json
+  auth: inherit
+}
+
+headers {
+  Accept: application/json, text/event-stream
+  Mcp-Protocol-Version: {{protocolVersion}}
+  Mcp-Method: server/discover
+}
+
+body:json {
+  {"jsonrpc": "2.0", "id": 1, "method": "server/discover", "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": "{{protocolVersion}}", "io.modelcontextprotocol/clientInfo": {"name": "bruno", "version": "1.0"}, "io.modelcontextprotocol/clientCapabilities": {}}}}
+}
+
+script:post-response {
+  // the server answers plain JSON or one SSE frame "data:{...}"
+  const raw = typeof res.body === "string" ? res.body : JSON.stringify(res.body);
+  const line = raw.split("\n").filter((l) => l.startsWith("data:")).pop();
+  bru.setVar("rpc", line ? line.slice(5) : raw);
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("supportedVersions contains 2026-07-28", function () {
+    const rpc = JSON.parse(bru.getVar("rpc"));
+    expect(rpc.result.supportedVersions).to.include(bru.getEnvVar("protocolVersion"));
+  });
+  test("serverInfo.name is listings-api", function () {
+    const rpc = JSON.parse(bru.getVar("rpc"));
+    expect(rpc.result._meta["io.modelcontextprotocol/serverInfo"].name).to.equal("listings-api");
+  });
+}

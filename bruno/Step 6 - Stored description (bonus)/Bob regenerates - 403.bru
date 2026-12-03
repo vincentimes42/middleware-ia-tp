@@ -1,0 +1,22 @@
+meta {
+  name: Bob regenerates - 403
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/listings/{{listingId}}/ai-description/regenerate
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: {{bob}}
+  password: {{password}}
+}
+
+tests {
+  test("status code 403", function () {
+    expect(res.status).to.equal(403);
+  });
+}

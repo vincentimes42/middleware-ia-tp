@@ -1,0 +1,23 @@
+meta {
+  name: Alice - 503 LLM_UNAVAILABLE
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/listings/{{listingId}}/ai-description
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 503: never a 500", function () {
+    expect(res.status).to.equal(503);
+  });
+  test("problem detail (application/problem+json)", function () {
+    expect(res.headers["content-type"]).to.contain("application/problem+json");
+  });
+  test("code LLM_UNAVAILABLE", function () {
+    expect(res.body.code).to.equal("LLM_UNAVAILABLE");
+  });
+}

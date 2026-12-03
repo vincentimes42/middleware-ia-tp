@@ -1,0 +1,21 @@
+meta {
+  name: V2 - aiDescription stored
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/listings/{{listingId}}?version=V2
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("aiDescription is the regenerated text", function () {
+    expect(res.body.aiDescription).to.be.a("string").and.not.empty;
+    expect(res.body.aiDescription).to.equal(bru.getVar("aiText"));
+  });
+}
