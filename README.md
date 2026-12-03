@@ -194,18 +194,13 @@ cd "$TP1_DIR"
 docker compose up -d --build listings-api && docker compose ps
 ```
 
-Then prove the MCP server answers **without the AI client** (raw `curl`). The
-MCP route keeps **HTTP Basic** (a TP1 seller):
-
-```bash
-curl -s -X POST http://localhost:8080/mcp -u 'alice@test.org:secret123' \
-  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
-  -H 'Mcp-Protocol-Version: 2026-07-28' -H 'Mcp-Method: server/discover' \
-  -d '{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"curl","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}}'
-# -> 200, supportedVersions ["2026-07-28"], _meta serverInfo.name = listings-api
-```
-
-`tools/list` and hand-written `tools/call` are in
+Then prove the MCP server answers **without the AI client**, with the
+**Bruno** collection of this repo (`bruno/`; install Bruno as in the TP1
+README, "Verification tools"): open it, select the environment `local`, run
+`Setup - accounts and listing`, then `Step 1 - MCP server` (`server/discover`
+→ 200, `supportedVersions` `["2026-07-28"]`, `serverInfo.name` =
+`listings-api`). The MCP route keeps **HTTP Basic** (a TP1 seller). How the
+requests speak MCP, and the folder of each step:
 [`docs/verification.md`](docs/verification.md).
 
 ### 3) Connect the AI client (Step 3 — the "waouh")
@@ -231,8 +226,9 @@ language, e.g. *"what do you have in sports under 500?"* or
 export GEMINI_API_KEY="your-AI-Studio-key"
 # needs the GEMINI_API_KEY line of §0 in the base compose:
 cd "$TP1_DIR" && docker compose up -d --build listings-api
-curl -s -X POST -u 'alice@test.org:secret123' http://localhost:8080/listings/1/ai-description
 ```
+
+Then run the Bruno folder `Step 5 - Gemini (bonus)`.
 
 ### 5) Stop
 
@@ -248,12 +244,13 @@ IA/
 ├── .gitignore
 ├── README.md                 # this file
 ├── exercise.md               # the statement (core 1-4 + bonus 5-6 + delivery 7)
+├── bruno/                    # Bruno collection: one folder per step (MCP calls, Gemini)
 ├── client/
 │   ├── README.md             # the "waouh" client setup (Step 3)
 │   └── mcp-client.json       # Antigravity mcp_config.json entry (serverUrl + Basic)
 └── docs/
     ├── primer.md             # MCP, Spring AI, the Gemini SDK, what not to do
-    └── verification.md       # raw MCP calls (curl) + Gemini curl, copy-pasteable
+    └── verification.md       # how Bruno speaks MCP, folder per step, key restarts, git checks
 
 ../springboot/ (the code you extend — NOT in this repo)
 ├── pom.xml                   # +2 deps (spring-ai mcp server, google-genai) [Step 1 / 5]

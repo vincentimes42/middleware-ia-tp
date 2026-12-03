@@ -1,0 +1,41 @@
+meta {
+  name: Bad price - 422
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/mcp
+  body: json
+  auth: inherit
+}
+
+headers {
+  Accept: application/json, text/event-stream
+  Mcp-Protocol-Version: {{protocolVersion}}
+  Mcp-Method: tools/call
+  Mcp-Name: change_listing_price
+}
+
+body:json {
+  {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "change_listing_price", "arguments": {"id": {{listingId}}, "newPrice": -5}, "_meta": {"io.modelcontextprotocol/protocolVersion": "{{protocolVersion}}", "io.modelcontextprotocol/clientInfo": {"name": "bruno", "version": "1.0"}, "io.modelcontextprotocol/clientCapabilities": {}}}}
+}
+
+script:post-response {
+  // the server answers plain JSON or one SSE frame "data:{...}"
+  const raw = typeof res.body === "string" ? res.body : JSON.stringify(res.body);
+  const line = raw.split("\n").filter((l) => l.startsWith("data:")).pop();
+  bru.setVar("rpc", line ? line.slice(5) : raw);
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("tool error, text starts with 422 newPrice", function () {
+    const rpc = JSON.parse(bru.getVar("rpc"));
+    expect(rpc.result.isError).to.equal(true);
+    expect(rpc.result.content[0].text).to.match(/^422/);
+    expect(rpc.result.content[0].text).to.contain("newPrice");
+  });
+}

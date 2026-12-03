@@ -23,11 +23,11 @@ definition of done: **observable data**, not a Java test.
 
 | Level | What you assert | How |
 |---|---|---|
-| **Handshake** | the MCP server is up **and** keeps auth | `curl` `server/discover` on `POST /mcp` — [`docs/verification.md` §1](docs/verification.md) |
-| **Tools** | `tools/list` returns your tools with a readable `description` + `inputSchema` | [`docs/verification.md` §1](docs/verification.md) |
-| **Call** | `tools/call` runs **your Java** and returns the DB data | [`docs/verification.md` §2-3](docs/verification.md) |
+| **Handshake** | the MCP server is up **and** keeps auth | `server/discover` on `POST /mcp` — Bruno, folder `Step 1 - MCP server` |
+| **Tools** | `tools/list` returns your tools with a readable `description` + `inputSchema` | Bruno, folders `Step 1` and `Step 2` |
+| **Call** | `tools/call` runs **your Java** and returns the DB data | Bruno, folders `Step 2 - Read tools`, `Step 4 - Write tool and ownership` |
 | **Client** | the AI client lists **your** tools and answers in natural language | the **client transcript** (Step 3) |
-| **LLM** (bonus) | the API returns Gemini text for a listing | `curl POST /listings/{id}/ai-description` (Step 5) |
+| **LLM** (bonus) | the API returns Gemini text for a listing | `POST /listings/{id}/ai-description` — Bruno, folder `Step 5 - Gemini (bonus)` |
 
 You may not *pass* a step by only "the client said something": you show
 the **raw MCP call result** (or a `GET` readback) **and** a client transcript
@@ -35,7 +35,8 @@ that agrees with it.
 
 The **code** lives in **your copy of `../springboot`** (a new
 `com.app.listings.ai` package); **this repo** (`IA/`) only owns the statement,
-the client config, and the verification curls.
+the client config, and the verification (Bruno collection `bruno/`,
+[`docs/verification.md`](docs/verification.md)).
 
 New to MCP or to Spring AI? Read [`docs/primer.md`](docs/primer.md) first
 (5 minutes).
@@ -56,9 +57,9 @@ New to MCP or to Spring AI? Read [`docs/primer.md`](docs/primer.md) first
 | **Why this step** | the concept taught and the real problem it solves |
 | **How it fits** | who calls whom (AI client, MCP endpoint, your tools, TP1 service, Gemini) and which part you change |
 | **Build it** | the changes, in order; the `→` line under each item says what breaks without it |
-| **Checkpoint** | a quick call to confirm a group works before starting the next one |
+| **Checkpoint** | a quick request to confirm a group works before starting the next one |
 | **Expected behavior** | the contract: statuses, tool results, rules |
-| **Verify** | the definition of done: the [`docs/verification.md`](docs/verification.md) section to run, plus the checks the contract cannot show |
+| **Verify** | the definition of done: the Bruno folder to run ([`docs/verification.md` §2](docs/verification.md)), plus the checks the contract cannot show |
 | **If you are stuck** | folded: open it only when blocked; pointers to the class, annotation, or documentation, never the full code |
 
 ---
@@ -173,8 +174,8 @@ If the core is not green, do not start the bonuses.
 
 **Outcome** — Your TP1 API **is an MCP server**: `POST /mcp` answers
 `server/discover` with `serverInfo.name = listings-api`, **keeps HTTP Basic
-auth** (anonymous → 401), and `tools/list` answers (empty for now). Raw `curl` is
-enough; the AI client comes in Step 3.
+auth** (anonymous → 401), and `tools/list` answers (empty for now). Raw
+requests from Bruno are enough; the AI client comes in Step 3.
 
 **Why this step** — MCP is a standard protocol: once your app speaks it, any
 MCP client can discover and call it, with no client-specific code. The
@@ -185,7 +186,7 @@ unchanged.
 
 ```mermaid
 flowchart LR
-    c(["curl / AI client"]) -- "POST /mcp (Basic)" --> sec["security chain<br/><i>TP1, item 3: unchanged</i>"]
+    c(["Bruno / AI client"]) -- "POST /mcp (Basic)" --> sec["security chain<br/><i>TP1, item 3: unchanged</i>"]
     sec -- "anonymous" --> e401["401"]
     sec --> ep["<b>Spring AI MCP endpoint</b><br/><i>starter, item 1</i>"]
     ep -- "server/discover" --> d["serverInfo listings-api<br/><i>item 2</i>"]
@@ -227,14 +228,14 @@ flowchart LR
 
 ### Verify
 
-- [ ] [`docs/verification.md` §1](docs/verification.md): every result matches *Expected behavior*
+- [ ] Bruno, folder `Step 1 - MCP server` (after `Setup - accounts and listing`): every test is green
 
 <details>
 <summary><strong>If you are stuck</strong></summary>
 
 - Paste the dependency + the `application.yml` block from **README → "0) Required base edit"** (the *what/why* is in **Appendix A**).
 - `/mcp` is the default endpoint (`spring.ai.mcp.server.modern.mcp-endpoint`) — do **not** declare a controller for it.
-- `400 Missing required header: Mcp-Method`: every request names its method in the `Mcp-Method` header (plus `Mcp-Name` for `tools/call`), sends `Mcp-Protocol-Version: 2026-07-28` and `Accept: application/json, text/event-stream`. The helpers of [`docs/verification.md` §0](docs/verification.md) do it for you.
+- `400 Missing required header: Mcp-Method`: every request names its method in the `Mcp-Method` header (plus `Mcp-Name` for `tools/call`), sends `Mcp-Protocol-Version: 2026-07-28` and `Accept: application/json, text/event-stream`. The Bruno requests send them ([`docs/verification.md` §1](docs/verification.md)).
 - An old `initialize` answering 400 is normal: the 2026-07-28 revision has no handshake session; clients start with `server/discover`.
 - The startup log line `Registered modern tools: N` counts the published tools. Reference: <https://docs.spring.io/spring-ai/reference/2.1/api/mcp/mcp-server-boot-starter-docs.html>
 
@@ -247,7 +248,7 @@ flowchart LR
 **Outcome** — Two read tools (`get_listing`, `list_listings`) appear in
 `tools/list`, each with a **non-trivial description** and an
 **`inputSchema`**. They **delegate to TP1's `ListingService`** (no new DB
-access) and their `tools/call` result **matches** the equivalent `curl GET`
+access) and their `tools/call` result **matches** the equivalent REST `GET`
 field-for-field.
 
 **Why this step** — A tool is a method plus a **description**: the LLM never
@@ -301,7 +302,7 @@ flowchart TD
 
 ### Verify
 
-- [ ] [`docs/verification.md` §2](docs/verification.md): every result matches *Expected behavior*
+- [ ] Bruno, folder `Step 2 - Read tools`: every test is green
 - [ ] `grep -n "listingService\.\|listingRepository\." "$TP1_DIR/src/main/java/com/app/listings/ai/tools/ListingTools.java"` — the tools **delegate to TP1's service** (no direct SQL bypass)
 
 <details>
@@ -311,7 +312,7 @@ flowchart TD
 - The provider bean: `org.springframework.ai.tool.ToolCallbackProvider`, built with `org.springframework.ai.tool.method.MethodToolCallbackProvider.builder()`. The startup log line `Registered modern tools: N` counts them.
 - Spring AI serializes a tool result with **its own** Jackson mapper: TP1's `spring.jackson.default-property-inclusion: non_null` does not apply, so a `null` field (e.g. `"description": null`) appears where `GET /listings/{id}` omits it. For a field-for-field match, put `@JsonInclude(JsonInclude.Include.NON_NULL)` on the DTO you return.
 - Inside a tool, `SecurityContextHolder` holds the Basic caller (the tool runs on the request thread): the same way TP1's controllers find the caller works here.
-- Full raw `curl`s for `tools/list` + `tools/call`: [`docs/verification.md` §2](docs/verification.md). Reference: <https://docs.spring.io/spring-ai/reference/2.1/api/tools.html>
+- The raw `tools/list` + `tools/call` requests: Bruno, folder `Step 2 - Read tools` (headers and body in each request, explained in [`docs/verification.md` §1](docs/verification.md)). Reference: <https://docs.spring.io/spring-ai/reference/2.1/api/tools.html>
 
 </details>
 
@@ -322,7 +323,7 @@ flowchart TD
 **Outcome** — An MCP client (Antigravity, or any client speaking MCP 2026-07-28) is
 **registered against your server**, carries the **SELLER Basic header**, lists
 **your two tools** (not a built-in), and answers plain-English read questions
-with data that **matches a raw `curl GET /listings/{id}`**. This is the
+with data that **matches a `GET /listings/{id}` sent from Bruno**. This is the
 **waouh** — the moment you see your Java run end-to-end from an AI client.
 
 **Why this step** — This is what MCP is for: you wrote no prompt and no
@@ -366,8 +367,8 @@ sequenceDiagram
    → A write that fails now could come from Step 4's missing tool rather
    than from the client setup.
 4. **Capture the transcript** (screenshot or markdown) next to a side-by-side
-   `curl GET /listings/{id}` for the team README — that is the evidence.
-   → The side-by-side `curl` proves the values come from your database and
+   a `GET /listings/{id}` sent from Bruno for the team README — that is the evidence.
+   → The side-by-side `GET` proves the values come from your database and
    were not invented by the model.
 
 ### Expected behavior
@@ -377,12 +378,12 @@ sequenceDiagram
 - A read prompt (e.g. *"what do you have in sports under 500?"*) results in
   **your Java running** and a natural-language answer.
 - Every data value in the answer **matches** a side-by-side
-  `curl GET /listings/{id}` — nothing is invented by the client.
+  a `GET /listings/{id}` sent from Bruno — nothing is invented by the client.
 - A client **without** the Basic header cannot even list tools (handshake 401).
 
 ### Verify (this step is the *waouh*)
 
-- [ ] [`docs/verification.md` §4](docs/verification.md): the client transcript (in the team README, next to a raw `curl`) shows every line of *Expected behavior*
+- [ ] [`docs/verification.md` §4](docs/verification.md): the client transcript (in the team README, next to a `GET /listings/{id}` sent from Bruno) shows every line of *Expected behavior*
 - [ ] The tool is **chosen** by the client, not hardcoded into the prompt (change the question; the client should still pick the right tool)
 
 <details>
@@ -391,8 +392,8 @@ sequenceDiagram
 - Antigravity uses `serverUrl` (`http://localhost:8080/mcp`) and `headers` (app: `mcp_config.json`; CLI: `agy mcp add --header "Authorization: Basic …" listings http://localhost:8080/mcp`). A server left on `STREAMABLE` stays at `initializing...` forever (Step 1, item 2). Reference: <https://antigravity.google/docs/mcp>
 - `failed to construct executor: plan model not specified` in `agy`: the CLI could not fetch its model list (often a DNS hiccup in WSL); start it with `agy --model <a name from agy models>`.
 - **Stay read-only** in this step — writes are Step 4.
-- If the client shows **no tools**, replay Step 1's `server/discover` + `tools/list` with `curl` and the **same** Basic header as the client.
-- To prove **your** Java runs (not a built-in), ask the client for a field you control (e.g. the exact price) and compare to a **side-by-side `curl GET /listings/{id}`** in a terminal.
+- If the client shows **no tools**, run the Bruno folder `Step 1 - MCP server` with the **same** Basic credential as the client.
+- To prove **your** Java runs (not a built-in), ask the client for a field you control (e.g. the exact price) and compare to **a `GET /listings/{id}` sent from Bruno**.
 
 </details>
 
@@ -464,15 +465,15 @@ The **full matrix** of this TP (one table, here, not duplicated per step):
 | **SELLER (non-owner)** | 200 (public fields) | 200 | — | **403** (tool error) | **404** (tool error) | **422 `newPrice`** (tool error) |
 
 Additional rules:
-- Owner write: the **new** price is persisted (verify with a fresh `curl
-  GET /listings/{id}`).
+- Owner write: the **new** price is persisted (verify with a fresh
+  `GET /listings/{id}`).
 - Every failure branch of the *How it fits* diagram: `isError: true`, text
   **starting with** the status (e.g. `404 Listing not found: id=99999`), and
   the DB is **unchanged** (TP1 ownership is **not** bypassed).
 
 ### Verify
 
-- [ ] [`docs/verification.md` §3](docs/verification.md) (owner / non-owner / unknown / bad price): every result matches *Expected behavior*
+- [ ] Bruno, folder `Step 4 - Write tool and ownership` (owner / non-owner / unknown / bad price, price read back after each): every test is green
 - [ ] `grep -n "AccessDeniedException\|ResourceNotFoundException" "$TP1_DIR/src/main/java/com/app/listings/ai/tools/"*.java` — both are caught and mapped
 
 <details>
@@ -482,7 +483,7 @@ Additional rules:
 - The default result converter JSON-encodes every result, a `String` included: `"OK new price…"` reaches the model **with** its quotes. `@Tool(resultConverter = …)` with a small `ToolCallResultConverter` that returns a `String` as is fixes it.
 - TP1's exceptions: `org.springframework.security.access.AccessDeniedException` (403) and your `ResourceNotFoundException` (404). Reuse them, do not invent new ones in the service.
 - Test the 403 with `bob@test.org` as the Basic credential on alice's listing.
-- Full raw `curl`s for all four cases: [`docs/verification.md` §3](docs/verification.md).
+- The four cases are the requests of the Bruno folder `Step 4 - Write tool and ownership`.
 
 </details>
 
@@ -582,8 +583,8 @@ flowchart TD
 
 ### Verify
 
-- [ ] [`docs/verification.md` §5](docs/verification.md) (Step 5 part, with and without the key): every result matches *Expected behavior*
-- [ ] `git -C "$TP1_DIR" log -p | grep -c "AIza"` → **0** (no Google key ever committed; [`docs/verification.md` §6](docs/verification.md))
+- [ ] Bruno, folders `Step 5 - Gemini (bonus)` (key exported) and `Step 5 - No key (bonus)` (key unset), with the restarts of [`docs/verification.md` §3](docs/verification.md): every test is green
+- [ ] `git -C "$TP1_DIR" log -p | grep -c "AIza"` → **0** (no Google key ever committed; [`docs/verification.md` §5](docs/verification.md))
 
 <details>
 <summary><strong>If you are stuck</strong></summary>
@@ -690,7 +691,7 @@ flowchart TD
 
 ### Verify
 
-- [ ] [`docs/verification.md` §5](docs/verification.md) (Step 6 part): every result matches *Expected behavior*
+- [ ] Bruno, folder `Step 6 - Stored description (bonus)`: every test is green
 - [ ] `grep -rn "denyList\|DENY_LIST\|sanitize" "$TP1_DIR/src/main/java"` — the sanitize code is **visible**, not just the call
 
 <details>
@@ -700,7 +701,7 @@ flowchart TD
 - **Sanitize:** a deny-list is enough for a lab; it is not a complete defence (it is easy to bypass): say so in your decision log.
 - **Honesty guard:** compare *after* normalizing (`BigDecimal` scale, `Category` enum name).
 - `updateAiDescription` (item 4): the same private owner check as `update`, then set the field on the managed entity (saved at commit). Test it with `bob`: 403, and the column stays unchanged.
-- Full raw `curl`s (Steps 5 & 6 share §5): [`docs/verification.md` §5](docs/verification.md).
+- Restarts with and without the key: [`docs/verification.md` §3](docs/verification.md).
 
 </details>
 
@@ -710,19 +711,20 @@ flowchart TD
 
 **Outcome** — The whole stack boots clean, the **3 tools** are discoverable
 and respect ownership, the **waouh transcript** (read + write) is in the team
-README side-by-side with the raw `curl`, and (if you did the bonuses) the
+README side-by-side with a raw `GET`, and (if you did the bonuses) the
 **key is env-only** and the **V2 payload** carries `aiDescription`. The
-evaluator can `curl` a handshake, read the transcript, and **trust** it.
+evaluator can send a handshake from the Bruno collection, read the
+transcript, and **trust** it.
 
 **Why this step** — The evaluator replays your work from the repository. This
 step proves the AI layer starts from a clean checkout, without your local key
 or client settings, and that you can explain each decision.
 
 ### Final checks
-- [ ] `cd "$TP1_DIR" && docker compose up -d --build` → `listings-api` healthy; the **MCP `server/discover`** works raw ([`docs/verification.md` §1](docs/verification.md))
+- [ ] `cd "$TP1_DIR" && docker compose up -d --build` → `listings-api` healthy; the **MCP `server/discover`** works raw (Bruno, folder `Step 1 - MCP server`)
 - [ ] **3 tools** in `tools/list` (`get_listing`, `list_listings`, `change_listing_price`) — each with a **description** and an **`inputSchema`**
-- [ ] The **AI client** is registered and the **waouh transcript** (read + write, side-by-side with the raw `curl`) is in the **team README**
-- [ ] **Bonuses 5-6** (if done): `GEMINI_API_KEY` is **env var only** (never in code, `application.yml`, or repo); a raw `curl POST /listings/{id}/ai-description` works; `GET /listings/{id}?version=V2` carries `aiDescription`
+- [ ] The **AI client** is registered and the **waouh transcript** (read + write, side-by-side with a raw `GET`) is in the **team README**
+- [ ] **Bonuses 5-6** (if done): `GEMINI_API_KEY` is **env var only** (never in code, `application.yml`, or repo); the Bruno folders `Step 5 - Gemini (bonus)` and `Step 6 - Stored description (bonus)` are green (`GET /listings/{id}?version=V2` carries `aiDescription`)
 - [ ] `cd "$TP1_DIR" && mvn clean verify` → **green** (TP1's existing smoke test still passes; the new code does **not** break existing tests)
 - [ ] The **team README** carries a short *decision log*: why Basic auth on MCP · why Spring AI ≠ Gemini call · why the tool maps 403/404 into a **status-prefixed tool error** · why the key is env-only
 - [ ] **Oral** (10 min + 5 Q&A): walk **one read + one write** from the client transcript → the raw `tools/call` → your Java → the DB (compare the `GET`)
@@ -746,8 +748,8 @@ or client settings, and that you can explain each decision.
 | Item | Detail |
 |---|---|
 | **Pair's TP1 repo** (`../springboot/`) | `+2 deps` (Appendix A); `+ spring.ai.mcp.server` block; `com.app.listings.ai` package (3 tools + a `ToolCallbackProvider` bean + `AiErrorMapper` [+ `GeminiClient`, `AiDescriptionService`, `AiListingController`, and `findOwned` / `updateAiDescription` in TP1's `ListingService` if Bonuses]); Liquibase `v1.2-ai.yaml` + include (if Bonus 6); `GEMINI_API_KEY: ${GEMINI_API_KEY:-}` in the base compose (if Bonus 5); `README.md` updated with the decision log |
-| **This repo** (`IA/`) | `exercise.md` (this file), `README.md` (operational), `client/mcp-client.json` (client config), `docs/verification.md` (the copy-paste `curl`s). **No Java in this repo** |
-| **AI-client transcript** (read + write) | **In the pair's README**, as a screenshot or markdown snippet — the *waouh* evidence, side-by-side with a raw `curl GET /listings/{id}` |
+| **This repo** (`IA/`) | `exercise.md` (this file), `README.md` (operational), `client/mcp-client.json` (client config), `bruno/` (the verification requests), `docs/verification.md` (restarts, the folder of each step). **No Java in this repo** |
+| **AI-client transcript** (read + write) | **In the pair's README**, as a screenshot or markdown snippet — the *waouh* evidence, side-by-side with a `GET /listings/{id}` sent from Bruno |
 | **`mvn clean verify` in `../springboot`** | **Green** |
 | **Oral** | 10 min + 5 min Q&A |
 

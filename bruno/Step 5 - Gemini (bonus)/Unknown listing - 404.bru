@@ -1,0 +1,17 @@
+meta {
+  name: Unknown listing - 404
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/listings/99999/ai-description
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 404", function () {
+    expect(res.status).to.equal(404);
+  });
+}

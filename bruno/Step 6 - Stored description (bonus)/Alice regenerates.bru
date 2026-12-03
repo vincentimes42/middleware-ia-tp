@@ -1,0 +1,24 @@
+meta {
+  name: Alice regenerates
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/listings/{{listingId}}/ai-description/regenerate
+  body: none
+  auth: inherit
+}
+
+script:post-response {
+  bru.setVar("aiText", res.body.description);
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("a non-empty description", function () {
+    expect(res.body.description).to.be.a("string").and.not.empty;
+  });
+}

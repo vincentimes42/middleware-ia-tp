@@ -1,0 +1,11 @@
+meta {
+  name: Step 1 - MCP server
+  seq: 2
+}
+
+docs {
+  Step 1: the MCP server answers on `POST /mcp` (MCP 2026-07-28: no
+  `initialize`, no session id; every request carries `Mcp-Protocol-Version`,
+  `Mcp-Method`, and `Mcp-Name` for `tools/call`, plus a `_meta`), and keeps the
+  TP1 Basic auth.
+}

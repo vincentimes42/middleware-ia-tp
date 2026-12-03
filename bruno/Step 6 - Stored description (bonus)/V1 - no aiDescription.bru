@@ -1,0 +1,20 @@
+meta {
+  name: V1 - no aiDescription
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/listings/{{listingId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("aiDescription absent (TP1 V1 rule)", function () {
+    expect(res.body).to.not.have.property("aiDescription");
+  });
+}
