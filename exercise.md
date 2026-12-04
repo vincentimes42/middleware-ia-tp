@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a **follow-up** to the Spring Boot TP (TP1, `../springboot/`). We reuse
+This is a **follow-up** to the Spring Boot TP (TP1, `../middleware-listings-tp/`). We reuse
 the **TP1 listings API** — unchanged domain, unchanged port (8080) — and add an
 **AI layer** with two small skills:
 
@@ -33,8 +33,8 @@ You may not *pass* a step by only "the client said something": you show
 the **raw MCP call result** (or a `GET` readback) **and** a client transcript
 that agrees with it.
 
-The **code** lives in **your copy of `../springboot`** (a new
-`com.app.listings.ai` package); **this repo** (`IA/`) only owns the statement,
+The **code** lives in **your copy of `../middleware-listings-tp`** (a new
+`com.app.listings.ai` package); **this repo** (`middleware-ia-tp/`) only owns the statement,
 the client config, and the verification (Bruno collection `bruno/`,
 [`docs/verification.md`](docs/verification.md)).
 
@@ -45,8 +45,8 @@ New to MCP or to Spring AI? Read [`docs/primer.md`](docs/primer.md) first
 > checklists (register, CRUD, ownership 401/403/404, `?version=V1|V2`) and runs
 > on port 8080. Finish TP1 first — this TP only adds an AI layer on top of it.
 >
-> This is **one of four alternatives** for the second TP ([Keycloak](../keycloak/),
-> [Monitoring](../monitoring/), IA, [Messaging](../messaging/)). They all start
+> This is **one of four alternatives** for the second TP ([Keycloak](../middleware-keycloak-tp/),
+> [Monitoring](../middleware-monitoring-tp/), IA, [Messaging](../middleware-messaging-tp/)). They all start
 > the same base `listings-api`, so run **one** at a time.
 
 ### How to read a step
@@ -747,10 +747,10 @@ or client settings, and that you can explain each decision.
 
 | Item | Detail |
 |---|---|
-| **Pair's TP1 repo** (`../springboot/`) | `+2 deps` (Appendix A); `+ spring.ai.mcp.server` block; `com.app.listings.ai` package (3 tools + a `ToolCallbackProvider` bean + `AiErrorMapper` [+ `GeminiClient`, `AiDescriptionService`, `AiListingController`, and `findOwned` / `updateAiDescription` in TP1's `ListingService` if Bonuses]); Liquibase `v1.2-ai.yaml` + include (if Bonus 6); `GEMINI_API_KEY: ${GEMINI_API_KEY:-}` in the base compose (if Bonus 5); `README.md` updated with the decision log |
-| **This repo** (`IA/`) | `exercise.md` (this file), `README.md` (operational), `client/mcp-client.json` (client config), `bruno/` (the verification requests), `docs/verification.md` (restarts, the folder of each step). **No Java in this repo** |
+| **Pair's TP1 repo** (`../middleware-listings-tp/`) | `+2 deps` (Appendix A); `+ spring.ai.mcp.server` block; `com.app.listings.ai` package (3 tools + a `ToolCallbackProvider` bean + `AiErrorMapper` [+ `GeminiClient`, `AiDescriptionService`, `AiListingController`, and `findOwned` / `updateAiDescription` in TP1's `ListingService` if Bonuses]); Liquibase `v1.2-ai.yaml` + include (if Bonus 6); `GEMINI_API_KEY: ${GEMINI_API_KEY:-}` in the base compose (if Bonus 5); `README.md` updated with the decision log |
+| **This repo** (`middleware-ia-tp/`) | `exercise.md` (this file), `README.md` (operational), `client/mcp-client.json` (client config), `bruno/` (the verification requests), `docs/verification.md` (restarts, the folder of each step). **No Java in this repo** |
 | **AI-client transcript** (read + write) | **In the pair's README**, as a screenshot or markdown snippet — the *waouh* evidence, side-by-side with a `GET /listings/{id}` sent from Bruno |
-| **`mvn clean verify` in `../springboot`** | **Green** |
+| **`mvn clean verify` in `../middleware-listings-tp`** | **Green** |
 | **Oral** | 10 min + 5 min Q&A |
 
 > **Do not commit** into the pair's TP1 repo (or this one): the AI key (env
@@ -788,7 +788,7 @@ three facts**:
 - **The AI key** (Gemini or any other) — env only, never in the repo or the
   git history.
 - **The AI-client transcript** — in the **pair's TP1 README**, **not** in this
-  `IA/` repo.
+  `middleware-ia-tp/` repo.
 - **No Java in this repo** — the pair's TP1 repo is the **only**
   place the code is committed.
 

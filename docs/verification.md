@@ -12,7 +12,7 @@ transcript, the `git` checks.
 > created by the Bruno folder `Setup - accounts and listing`.
 
 ```bash
-export TP1_DIR="/path/to/your/tps-1-repo"     # the Spring Boot app repo
+export TP1_DIR="/path/to/middleware-listings-tp" # the Spring Boot app repo
 ```
 
 ## 1) How Bruno speaks MCP
