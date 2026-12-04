@@ -16,7 +16,7 @@
 > client and the bonus key depend on it. The free tier is generous enough for
 > a whole class during the session.
 
-Follow-up to the Spring Boot TP (TP1, `../springboot/`). We take the **TP1
+Follow-up to the Spring Boot TP (TP1, `../middleware-listings-tp/`). We take the **TP1
 listings API** and add an **AI layer**: the API becomes an **MCP (Model
 Context Protocol) server** — its read/write methods are exposed as *tools* —
 so an AI client can **call your code in natural language**. Then we **flip the
@@ -27,7 +27,7 @@ What each piece is, and who owns it:
 
 | Piece | What it is | Lives in |
 |---|---|---|
-| **MCP server** | Your Spring Boot app exposing `@Tool` methods over MCP 2026-07-28 (`POST /mcp`) | **`../springboot/`** (a new `ai` package) |
+| **MCP server** | Your Spring Boot app exposing `@Tool` methods over MCP 2026-07-28 (`POST /mcp`) | **`../middleware-listings-tp/`** (a new `ai` package) |
 | **MCP client ("waouh")** | **Antigravity** (CLI or app; or any MCP 2026-07-28 client), a local app that talks MCP | on the student's machine — config provided in `client/` |
 | **Gemini** | Google's model (free Google AI Studio key), called from the API | remote API, no local service |
 
@@ -74,8 +74,8 @@ Services still talk over the shared `middleware` network exactly as in TP1
 - **TP1 is done and green** (Steps 1·2·3·5·6·8: register, CRUD, ownership,
   `?version=V1|V2`). This TP **reuses the TP1 listing business methods**. If TP1
   is not at that state, finish it first — it is an independent TP.
-- Linux or WSL2, Bash terminal ([details](../springboot/README.md#operating-system-and-shell)).
-- `docker compose version` (the base, `../springboot`, must run).
+- Linux or WSL2, Bash terminal ([details](../middleware-listings-tp/README.md#operating-system-and-shell)).
+- `docker compose version` (the base, `../middleware-listings-tp`, must run).
 - JDK 27 + Maven 3.9+ (already installed for TP1).
 - **Antigravity** (recommended — Step 3) on the student's machine: the CLI
   (`agy`) or the app. It signs in with a Google account and lets you register
@@ -97,15 +97,15 @@ Services still talk over the shared `middleware` network exactly as in TP1
 > terminal so the commands below do not need hard-coded paths:
 >
 > ```bash
-> export TP1_DIR="/path/to/your/tps-1-repo"     # the Spring Boot app repo
-> export IA_DIR="/path/to/ia-repo"              # this IA repo
+> export TP1_DIR="/path/to/middleware-listings-tp" # the Spring Boot app repo
+> export IA_DIR="/path/to/middleware-ia-tp"        # this IA repo
 > ```
 
-### 0) Required base edit — `../springboot/pom.xml`, `application.yml` (and the compose, bonus)
+### 0) Required base edit — `../middleware-listings-tp/pom.xml`, `application.yml` (and the compose, bonus)
 
-The TP's Java lives in your copy of `../springboot` (this repo ships **no Java**;
-`client/` and `docs/` here are the config + verification, the way `../keycloak/`
-ships `realm/` and `../monitoring/` ships the config YAMLs).
+The TP's Java lives in your copy of `../middleware-listings-tp` (this repo ships **no Java**;
+`client/` and `docs/` here are the config + verification, the way `../middleware-keycloak-tp/`
+ships `realm/` and `../middleware-monitoring-tp/` ships the config YAMLs).
 
 Two **additive** edits are required — `pom.xml` and `application.yml` — plus
 one line in the base compose for the bonus:
@@ -181,7 +181,7 @@ curl -fsS http://localhost:8080/actuator/health     # API on 8080
 
 ### 2) Make the API an MCP server (Steps 1-2)
 
-The work is **code in `../springboot`** (a new `com.app.listings.ai` package).
+The work is **code in `../middleware-listings-tp`** (a new `com.app.listings.ai` package).
 The **required `pom.xml` + `application.yml` additions** are the dedicated
 [`0) Required base edit`](#0-required-base-edit----springspringbtpomxml-and-applicationyml)
 above; the **how/why per step** (the `@Tool` methods, the `ToolCallbackProvider`
@@ -240,7 +240,7 @@ cd "$TP1_DIR" && docker compose down              # keep the DB
 ## Tree
 
 ```
-IA/
+middleware-ia-tp/
 ├── .gitignore
 ├── README.md                 # this file
 ├── exercise.md               # the statement (core 1-4 + bonus 5-6 + delivery 7)
@@ -252,7 +252,7 @@ IA/
     ├── primer.md             # MCP, Spring AI, the Gemini SDK, what not to do
     └── verification.md       # how Bruno speaks MCP, folder per step, key restarts, git checks
 
-../springboot/ (the code you extend — NOT in this repo)
+../middleware-listings-tp/ (the code you extend — NOT in this repo)
 ├── pom.xml                   # +2 deps (spring-ai mcp server, google-genai) [Step 1 / 5]
 ├── src/main/java/com/app/listings/ai/
 │   ├── tools/...             # your @Tool methods (Step 2, 4)
@@ -265,9 +265,8 @@ IA/
 └── src/main/java/.../config/SecurityConfig.java  # MCP routes keep Basic auth (TP1 default-deny)
 ```
 
-> **Solutions** (supervisor only, NOT shipped): none in this repo. Like the other
-> TPs, the Java lives in your copy of `../springboot`, and the statement +
-> provided config live here.
+> Like the other TPs, the Java lives in your copy of `../middleware-listings-tp`, and the
+> statement + provided config live here.
 
 ## Useful links (version-pinned)
 
@@ -283,4 +282,4 @@ IA/
 
 > TP rule: no `TODO`, no stub, no secret in production code.
 > The AI client is a **viewer** for your API — the **code** (the `@Tool`s, the
-> Gemini call) is in `../springboot`, and that is what you are graded on.
+> Gemini call) is in `../middleware-listings-tp`, and that is what you are graded on.
