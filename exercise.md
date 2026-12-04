@@ -789,7 +789,7 @@ three facts**:
   git history.
 - **The AI-client transcript** — in the **pair's TP1 README**, **not** in this
   `IA/` repo.
-- **No solution Java in this repo** — the pair's TP1 repo is the **only**
+- **No Java in this repo** — the pair's TP1 repo is the **only**
   place the code is committed.
 
 ## Appendix D — Useful links (versions pinned)

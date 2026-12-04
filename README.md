@@ -265,9 +265,8 @@ IA/
 └── src/main/java/.../config/SecurityConfig.java  # MCP routes keep Basic auth (TP1 default-deny)
 ```
 
-> **Solutions** (supervisor only, NOT shipped): none in this repo. Like the other
-> TPs, the Java lives in your copy of `../springboot`, and the statement +
-> provided config live here.
+> Like the other TPs, the Java lives in your copy of `../springboot`, and the
+> statement + provided config live here.
 
 ## Useful links (version-pinned)
 
