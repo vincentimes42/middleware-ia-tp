@@ -48,4 +48,4 @@ Keep the **same three facts**, in that client's format:
 ## Where this config lives
 
 In your local AI client's settings (not committed to any repo). The team
-README (in `../springboot/`) keeps a screenshot of the transcript.
+README (in `../middleware-listings-tp/`) keeps a screenshot of the transcript.
